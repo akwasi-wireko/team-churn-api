@@ -11,12 +11,12 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from ucimlrepo import fetch_ucirepo
 
-dataset = fetch_ucirepo(id=563) # oh so this guy does all the behind the scenes ha🤣🤣
+dataset = fetch_ucirepo(id=563) 
 
 # print head of data, targets and features
 print(f'features are : \n{dataset.data.features}\n targets are : \n{dataset.data.targets}')
 X = dataset.data.features
-y = dataset.data.targets.iloc[:, 0] # convert the df to series. nice try...
+y = dataset.data.targets.iloc[:, 0] # convert the df to series.
 
 print("Shape:", X.shape)
 print("Target distribution:")

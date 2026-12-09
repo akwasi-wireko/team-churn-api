@@ -92,3 +92,26 @@ def test_inference_failure_returns_controlled_500(
     assert response.json() == {
         "detail": "Prediction service failed to process the request."
     }
+
+
+def test_x_request_id_header_present_on_success_and_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # 1. Success path: X-Request-ID header must match JSON body request_id
+    ok_response = client.post("/predictions", json=VALID_PAYLOAD)
+    assert ok_response.status_code == 200
+    header_id = ok_response.headers.get("X-Request-ID")
+    assert header_id is not None
+    assert header_id == ok_response.json()["request_id"]
+
+    # 2. Error path: X-Request-ID header must still be returned on a 500 failure
+    def broken_predict(_features: object) -> list[int]:
+        raise RuntimeError("Simulated model failure")
+
+    monkeypatch.setattr(main_module.model, "predict", broken_predict)
+
+    err_response = client.post("/predictions", json=VALID_PAYLOAD)
+    assert err_response.status_code == 500
+    err_header_id = err_response.headers.get("X-Request-ID")
+    assert err_header_id is not None
+    assert str(UUID(err_header_id)) == err_header_id

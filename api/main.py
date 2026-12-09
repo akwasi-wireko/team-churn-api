@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from pydantic import BaseModel, Field
 
 logging.basicConfig(
@@ -52,7 +52,6 @@ class PredictionRequest(BaseModel):
     customer_value: float = Field(ge=0)
 
 
-
 class PredictionResponse(BaseModel):
     prediction: int
     churn_probability: float
@@ -95,9 +94,11 @@ def health() -> dict[str, str]:
 )
 def predict(
     payload: PredictionRequest,
+    response: Response,
 ) -> PredictionResponse:
 
     request_id = str(uuid4())
+    response.headers["X-Request-ID"] = request_id
 
     api_values = {
         "Call  Failure": payload.call_failure,
@@ -129,6 +130,7 @@ def predict(
         raise HTTPException(
             status_code=500,
             detail="Prediction service failed to process the request.",
+            headers={"X-Request-ID": request_id},
         ) from exc
 
     logger.info(
@@ -139,9 +141,8 @@ def predict(
     )
 
     return PredictionResponse(
-            prediction=prediction,
-            churn_probability=round(probability, 4),
-            model_version=MODEL_VERSION,
-            request_id=request_id,
-        )
-
+        prediction=prediction,
+        churn_probability=round(probability, 4),
+        model_version=MODEL_VERSION,
+        request_id=request_id,
+    )

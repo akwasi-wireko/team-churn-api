@@ -11,12 +11,14 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from ucimlrepo import fetch_ucirepo
 
-dataset = fetch_ucirepo(id=563) 
+dataset = fetch_ucirepo(id=563)
 
 # print head of data, targets and features
-print(f'features are : \n{dataset.data.features}\n targets are : \n{dataset.data.targets}')
+print(
+    f"features are : \n{dataset.data.features}\n targets are : \n{dataset.data.targets}"
+)
 X = dataset.data.features
-y = dataset.data.targets.iloc[:, 0] # convert the df to series.
+y = dataset.data.targets.iloc[:, 0]  # convert the df to series.
 
 print("Shape:", X.shape)
 print("Target distribution:")
@@ -28,7 +30,7 @@ X_train, X_test, y_train, y_test = train_test_split(
     y,
     test_size=0.2,
     random_state=42,
-    stratify=y, # split with same class proportions.
+    stratify=y,  # split with same class proportions.
 )
 
 pipeline = Pipeline(
